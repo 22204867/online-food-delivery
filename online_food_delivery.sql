@@ -70,8 +70,8 @@ INSERT INTO customers (full_name, email, phone, address) VALUES
     ('Khaled Nasser', 'khaled@example.com', '0503456789', 'Marina Rd, Villa 12');
 
 INSERT INTO restaurants (name, cuisine_type, phone, address, rating) VALUES
-    ('Kyrenia Pizza', 'Italian', '0509876543', 'Main Ave 12', 4.5),
-    ('Lefkosa Shawarma', 'Arabic', '0508765432', 'Center St 8', 4.8),
+    ('Domino''s Pizza', 'Italian', '0509876543', 'Main Ave 12', 4.5),
+    ('Tat More', 'Arabic', '0508765432', 'Center St 8', 4.8),
     ('King Burger', 'American', '0507654321', 'Park Rd 21', 4.2);
 
 INSERT INTO menu_items (restaurant_id, item_name, description, price) VALUES
@@ -93,12 +93,9 @@ INSERT INTO orders (customer_id, restaurant_id, driver_id, delivery_address, tot
     (3, 3, NULL, 'Marina Rd, Villa 12', 25.00, 'Pending');
 
 INSERT INTO order_items (order_id, item_id, quantity, unit_price) VALUES
-    (1, 1, 2, 12.50),
-    (1, 2, 1, 15.00),
-    (2, 3, 2, 8.00),
-    (2, 4, 1, 13.00),
-    (3, 5, 2, 10.50),
-    (3, 6, 1, 4.00);
+    (1, 1, 2, 12.50), (1, 2, 1, 15.00),
+    (2, 3, 2, 8.00),  (2, 4, 1, 13.00),
+    (3, 5, 2, 10.50), (3, 6, 1, 4.00);
 
 INSERT INTO payments (order_id, payment_method, payment_status, amount) VALUES
     (1, 'Card', 'Paid', 40.00),
@@ -119,12 +116,8 @@ INSERT INTO orders (customer_id, restaurant_id, driver_id, delivery_address, tot
     (1, 1, 1, 'Kyrenia, North Cyprus', 37.50, 'Preparing', '2026-12-10 20:45:00');
 
 INSERT INTO order_items (order_id, item_id, quantity, unit_price) VALUES
-    (4, 3, 1, 8.00),
-    (4, 4, 1, 13.00),
-    (5, 2, 2, 15.00),
-    (6, 5, 1, 10.50),
-    (6, 6, 2, 4.00),
-    (7, 1, 3, 12.50);
+    (4, 3, 1, 8.00),  (4, 4, 1, 13.00), (5, 2, 2, 15.00),
+    (6, 5, 1, 10.50), (6, 6, 2, 4.00),  (7, 1, 3, 12.50);
 
 INSERT INTO payments (order_id, payment_method, payment_status, amount, paid_at) VALUES
     (4, 'Wallet', 'Paid', 21.00, '2026-12-01 12:35:00'),
@@ -132,45 +125,23 @@ INSERT INTO payments (order_id, payment_method, payment_status, amount, paid_at)
     (6, 'Card', 'Failed', 18.50, NULL),
     (7, 'Cash', 'Pending', 37.50, NULL);
 
-UPDATE restaurants
-SET rating = 4.6
-WHERE name = 'King Burger';
-
-UPDATE menu_items
-SET price = ROUND(price * 1.10, 2)
-WHERE restaurant_id = 3;
-
-UPDATE menu_items
-SET is_available = FALSE
-WHERE item_name = 'Crispy Fries';
-
-UPDATE drivers
-SET is_available = FALSE
-WHERE driver_id = 1;
-
-DELETE FROM menu_items
-WHERE item_name = 'Garlic Bread';
+UPDATE restaurants SET rating = 4.6 WHERE name = 'King Burger';
+UPDATE menu_items SET price = ROUND(price * 1.10, 2) WHERE restaurant_id = 3;
+UPDATE menu_items SET is_available = FALSE WHERE item_name = 'Crispy Fries';
+UPDATE drivers SET is_available = FALSE WHERE driver_id = 1;
+DELETE FROM menu_items WHERE item_name = 'Garlic Bread';
 
 SELECT * FROM customers ORDER BY customer_id;
-
 SELECT * FROM restaurants ORDER BY restaurant_id;
-
 SELECT * FROM menu_items ORDER BY item_id;
-
 SELECT * FROM drivers ORDER BY driver_id;
-
 SELECT * FROM orders ORDER BY order_id;
-
 SELECT * FROM order_items ORDER BY order_item_id;
-
 SELECT * FROM payments ORDER BY payment_id;
 
-SELECT
-    MIN(price) AS min_price,
-    MAX(price) AS max_price,
-    ROUND(AVG(price), 2) AS avg_price,
-    CEIL(AVG(price)) AS ceil_avg_price,
-    FLOOR(AVG(price)) AS floor_avg_price
+SELECT MIN(price) AS min_price, MAX(price) AS max_price,
+       ROUND(AVG(price), 2) AS avg_price,
+       CEIL(AVG(price)) AS ceil_avg_price, FLOOR(AVG(price)) AS floor_avg_price
 FROM menu_items;
 
 SELECT o.order_id, c.full_name AS customer, r.name AS restaurant,
@@ -178,7 +149,7 @@ SELECT o.order_id, c.full_name AS customer, r.name AS restaurant,
 FROM orders o
 JOIN customers c ON o.customer_id = c.customer_id
 JOIN restaurants r ON o.restaurant_id = r.restaurant_id
-ORDER BY o.order_date;
+ORDER BY o.order_date, o.order_id;
 
 SELECT r.name AS restaurant, COUNT(o.order_id) AS number_of_orders,
        SUM(o.total_amount) AS total_revenue
@@ -188,42 +159,19 @@ WHERE o.order_status <> 'Cancelled'
 GROUP BY r.name
 ORDER BY total_revenue DESC;
 
-SELECT r.name AS restaurant, ROUND(AVG(o.total_amount), 2) AS average_order
-FROM restaurants r
-JOIN orders o ON r.restaurant_id = o.restaurant_id
-GROUP BY r.name
-ORDER BY average_order DESC;
-
 SELECT c.full_name, COUNT(o.order_id) AS number_of_orders
 FROM customers c
 LEFT JOIN orders o ON c.customer_id = o.customer_id
 GROUP BY c.full_name
 ORDER BY number_of_orders DESC;
 
-SELECT c.full_name, c.email
-FROM customers c
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM orders o
-    WHERE o.customer_id = c.customer_id
-);
-
-SELECT name, cuisine_type, rating
-FROM restaurants
-WHERE rating > (SELECT AVG(rating) FROM restaurants);
-
 SELECT m.item_name, r.name AS restaurant, SUM(oi.quantity) AS total_sold
 FROM order_items oi
 JOIN menu_items m ON oi.item_id = m.item_id
 JOIN restaurants r ON m.restaurant_id = r.restaurant_id
 GROUP BY m.item_name, r.name
-ORDER BY total_sold DESC
+ORDER BY total_sold DESC, m.item_name
 LIMIT 3;
-
-SELECT order_status, COUNT(*) AS number_of_orders
-FROM orders
-GROUP BY order_status
-ORDER BY number_of_orders DESC;
 
 SELECT d.full_name AS driver, d.vehicle_type, COUNT(o.order_id) AS delivered_orders
 FROM drivers d
@@ -232,6 +180,16 @@ WHERE o.order_status = 'Delivered'
 GROUP BY d.full_name, d.vehicle_type
 HAVING COUNT(o.order_id) >= 1
 ORDER BY delivered_orders DESC;
+
+SELECT c.full_name, c.email
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id
+);
+
+SELECT name, cuisine_type, rating
+FROM restaurants
+WHERE rating > (SELECT AVG(rating) FROM restaurants);
 
 SELECT UPPER(full_name) AS customer_name,
        SPLIT_PART(email, '@', 2) AS email_domain,
@@ -244,37 +202,7 @@ SELECT order_id,
        EXTRACT(DOW FROM order_date) AS day_of_week,
        EXTRACT(HOUR FROM order_date) AS order_hour
 FROM orders
-WHERE order_date >= '2026-12-01'
-ORDER BY order_date;
-
-SELECT full_name, created_at::date AS joined_on,
-       CURRENT_DATE - created_at::date AS days_since_joined
-FROM customers
-ORDER BY days_since_joined DESC;
-
-SELECT payment_method, payment_status, COUNT(*) AS number_of_payments,
-       SUM(amount) AS total_amount
-FROM payments
-GROUP BY payment_method, payment_status
-ORDER BY payment_method;
-
-SELECT c.full_name, o.order_id, p.amount, p.payment_status
-FROM payments p
-JOIN orders o ON p.order_id = o.order_id
-JOIN customers c ON o.customer_id = c.customer_id
-WHERE p.payment_status IN ('Pending', 'Failed');
-
-SELECT order_id, total_amount
-FROM orders
-WHERE total_amount > (SELECT AVG(total_amount) FROM orders)
-ORDER BY total_amount DESC;
-
-SELECT o.order_id, o.total_amount,
-       SUM(oi.quantity * oi.unit_price) AS calculated_total
-FROM orders o
-JOIN order_items oi ON o.order_id = oi.order_id
-GROUP BY o.order_id, o.total_amount
-ORDER BY o.order_id;
+ORDER BY order_date, order_id;
 
 SELECT order_id, total_amount,
        CASE
@@ -291,10 +219,56 @@ FROM orders o
 JOIN restaurants r ON o.restaurant_id = r.restaurant_id
 ORDER BY r.name, rank_in_restaurant;
 
-SELECT r.cuisine_type, COUNT(DISTINCT o.customer_id) AS different_customers,
-       ROUND(SUM(o.total_amount), 2) AS revenue
+SELECT o.order_id, o.total_amount,
+       SUM(oi.quantity * oi.unit_price) AS calculated_total
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY o.order_id, o.total_amount
+ORDER BY o.order_id;
+
+SELECT r.name AS restaurant,
+       ROUND(AVG(o.total_amount), 2) AS avg_order_value
+FROM restaurants r
+JOIN orders o ON r.restaurant_id = o.restaurant_id
+GROUP BY r.name
+ORDER BY avg_order_value DESC;
+
+SELECT order_status, COUNT(order_id) AS number_of_orders
+FROM orders
+GROUP BY order_status
+ORDER BY number_of_orders DESC;
+
+SELECT r.cuisine_type,
+       COUNT(DISTINCT o.customer_id) AS distinct_customers,
+       SUM(o.total_amount) AS delivered_revenue
 FROM restaurants r
 JOIN orders o ON r.restaurant_id = o.restaurant_id
 WHERE o.order_status = 'Delivered'
 GROUP BY r.cuisine_type
-ORDER BY revenue DESC;
+ORDER BY delivered_revenue DESC;
+
+SELECT order_id, total_amount
+FROM orders
+WHERE total_amount > (SELECT AVG(total_amount) FROM orders)
+ORDER BY total_amount DESC;
+
+SELECT customer_id, full_name,
+       created_at::date AS registered_date,
+       (CURRENT_DATE - created_at::date) AS days_since_registration
+FROM customers
+ORDER BY customer_id;
+
+SELECT payment_method, payment_status,
+       COUNT(payment_id) AS payment_count,
+       SUM(amount) AS total_amount
+FROM payments
+GROUP BY payment_method, payment_status
+ORDER BY payment_status, payment_method;
+
+SELECT p.payment_id, p.order_id, c.full_name AS customer,
+       p.payment_method, p.payment_status, p.amount, p.paid_at
+FROM payments p
+JOIN orders o ON p.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE p.payment_status IN ('Pending', 'Failed')
+ORDER BY p.order_id;
